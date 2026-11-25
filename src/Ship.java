@@ -65,7 +65,6 @@ public class Ship {
         return countCell;
     }
 
-
     protected boolean getIsAlive() {
         int count = 0;
         for (int i = 0; i < countCell; i++){
