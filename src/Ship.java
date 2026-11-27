@@ -52,17 +52,46 @@ public class Ship {
         }
     }
 
-    protected boolean setDamage(int xCoord, int yCoord) {
-        for(int i = 0; i < countCell; i++){
-            if(x[i] == xCoord && y[i] == yCoord && damage[i] == false){
-                damage[i] = true;
-                return true;
+    protected int setDamage(int xCoord, int yCoord) {
+        if(isPossible(xCoord, yCoord)) {
+            for (int i = 0; i < countCell; i++) {
+                if(xCoord == x[i] && yCoord == y[i]){
+                    if(damage[i]){
+                        return 0; // повторный выстрел в уничтоженную клетку
+                    }
+                    else{
+                        damage[i] = true;
+                    }
+                }
+            }
+            if(getCountCell() == ){
+                if(count == countCell){
+                    isDestroyed();
+                    return 2; // уничтожен
+                }
+                else{
+                    return 1; //подбит
+                }
+            }
+            else{
+                return -1; // мимо
             }
         }
-        return false;
+        return -1; // мимо
     }
+
     int getCountCell(){
         return countCell;
+    }
+
+    protected int getCountDamageCell(){
+        int count = 0;
+        for(int i = 0; i < countCell; i++){
+            if(damage[i]){
+                count++;
+            }
+        }
+        return count;
     }
 
     protected boolean getIsAlive() {

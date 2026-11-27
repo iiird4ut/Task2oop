@@ -79,16 +79,27 @@ public class Board {
         }
     }
 
-    void isDestroyed(int x, int y){
 
+    protected void isDestroyed(int x, int y) {
+        String id = board[x][y].getId();
+        for (int i = 0; i < 10; i++) {
+            for (int j = 0; j < 10; j++) {
+                if (!isFree(i, j)) {
+                    String idCur = board[i][j].getId();
+                    if (id.equals(idCur)) {
+                        board[i][j] = null;
+                    }
+                }
+            }
+        }
     }
 
     int shot(int x, int y){
-        if(isPossiblePosition(x, y) && isFree(x, y) == false) {
+        if(isPossiblePosition(x, y) && !isFree(x, y)) {
             if(board[x][y].getIsAlive()){
                 board[x][y].setDamage(x, y);
-                if(board[x][y].getIsAlive() == false){
-                    board[x][y].isDestroyed(); // нужно удалить корабль полностью
+                if(!board[x][y].getIsAlive()){
+                    isDestroyed(x, y); // нужно удалить корабль полностью
 
                     return 2; // уничтожен этим выстрелом
                 }
@@ -96,11 +107,10 @@ public class Board {
 
             }
             else{
+                board[x][y].isDestroyed();
                 return 0; // корабль уничтожен
             }
         }
         else return -1; // клетка свободна
-
-
     }
 }
