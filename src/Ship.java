@@ -16,6 +16,7 @@ public class Ship {
         Arrays.fill(x, -1);
         Arrays.fill(y, -1);
     }
+
     protected boolean isPossible(int xCoord, int yCoord){
         if(xCoord > -1 && xCoord < 10 && yCoord > -1 && yCoord < 10 ) return true;
         return false;
@@ -52,34 +53,6 @@ public class Ship {
         }
     }
 
-    protected int setDamage(int xCoord, int yCoord) {
-        if(isPossible(xCoord, yCoord)) {
-            for (int i = 0; i < countCell; i++) {
-                if(xCoord == x[i] && yCoord == y[i]){
-                    if(damage[i]){
-                        return 0; // повторный выстрел в уничтоженную клетку
-                    }
-                    else{
-                        damage[i] = true;
-                    }
-                }
-            }
-            if(getCountCell() == ){
-                if(count == countCell){
-                    isDestroyed();
-                    return 2; // уничтожен
-                }
-                else{
-                    return 1; //подбит
-                }
-            }
-            else{
-                return -1; // мимо
-            }
-        }
-        return -1; // мимо
-    }
-
     int getCountCell(){
         return countCell;
     }
@@ -92,6 +65,29 @@ public class Ship {
             }
         }
         return count;
+    }
+    protected void isDestroyed(){
+        for(int i = 0 ; i < countCell; i++){
+            x[i] = -2; // корабль уничтожен
+            y[i] = -2;
+            damage[i] = false;
+        }
+    }
+
+    protected int setDamage(int xCoord, int yCoord) {
+        if(isPossible(xCoord, yCoord)){
+            for(int i = 0; i < x.length; i++){
+                if(xCoord == x[i] && yCoord == y[i] && !damage[i]){
+                    damage[i] = true;
+                    if(getCountDamageCell() == getCountCell()){
+                        return 2; // корабль уничтожен
+                    }
+                    return 1; // клетка уничтожена
+                }
+            }
+            return 0; // клетка уже уничтожена
+        }
+        return -1; // клетки не существует
     }
 
     protected boolean getIsAlive() {
@@ -111,11 +107,5 @@ public class Ship {
         }
         return false;
     }
-    protected void isDestroyed(){
-        for(int i = 0 ; i < countCell; i++){
-            x[i] = 0;
-            y[i] = 0;
-            damage[i] = false;
-        }
-    }
+
 }

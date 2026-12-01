@@ -1,18 +1,29 @@
 public class Board {
     Ship[][] board = new Ship[10][10];
-
-    boolean isFree(int x, int y){ // работает
-        if(board[x][y] == null) return true;
+    /*
+    { {[] [] [] [] [] [] [] [] [] []}
+      {[] [] [] [] [] [] [] [] [] []}
+      {[] [] [] [] [] [] [] [] [] []}
+      {[] [] [] [] [] [] [] [] [] []}
+      {[] [] [] [] [] [] [] [] [] []}
+      {[] [] [] [] [] [] [] [] [] []}
+      {[] [] [] [] [] [] [] [] [] []}
+      {[] [] [] [] [] [] [] [] [] []}
+      {[] [] [] [] [] [] [] [] [] []}
+      {[] [] [] [] [] [] [] [] [] []} }
+     */
+    boolean isFree(int x, int y) { // работает
+        if (board[x][y] == null) return true;
         return false;
     }
 
-    boolean isPossiblePosition(int x, int y){ // работает
-        if(x > 9 || x < 0 || y > 9 || y < 0) return false;
+    boolean isPossiblePosition(int x, int y) { // работает
+        if (x > 9 || x < 0 || y > 9 || y < 0) return false;
         return true;
     }
 
     void setPositionOfDirection(int x, int y, Directions direction, Ship typeShip) { // работает
-         int countCells = typeShip.getCountCell();
+        int countCells = typeShip.getCountCell();
         switch (direction) {
             case NORTH -> {
                 int count = 0;
@@ -79,7 +90,6 @@ public class Board {
         }
     }
 
-
     protected void isDestroyed(int x, int y) {
         String id = board[x][y].getId();
         for (int i = 0; i < 10; i++) {
@@ -94,23 +104,26 @@ public class Board {
         }
     }
 
-    int shot(int x, int y){
-        if(isPossiblePosition(x, y) && !isFree(x, y)) {
-            if(board[x][y].getIsAlive()){
-                board[x][y].setDamage(x, y);
-                if(!board[x][y].getIsAlive()){
-                    isDestroyed(x, y); // нужно удалить корабль полностью
-
-                    return 2; // уничтожен этим выстрелом
+    int shot(int x, int y) {
+        if (isPossiblePosition(x, y)) {
+            if (isFree(x, y)) {
+                return 0; // мимо
+            } else {
+                for (int i = 0; i < 10; i++) {
+                    for (int j = 0; j < 10; j++) {
+                        if (x == i && y == j) {
+                            int check = board[i][j].setDamage(x, y);
+                            if (check == 2) {
+                                isDestroyed(x, y);
+                                return 2;
+                            }
+                            if (check == 1) return 1;
+                        }
+                    }
                 }
-                else return 1; // подбит этим выстрелом
-
-            }
-            else{
-                board[x][y].isDestroyed();
-                return 0; // корабль уничтожен
             }
         }
-        else return -1; // клетка свободна
+        return -1; // клетка недопустима
     }
+
 }
