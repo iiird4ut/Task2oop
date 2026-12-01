@@ -22,7 +22,7 @@ public class Board {
         return true;
     }
 
-    void setPositionOfDirection(int x, int y, Directions direction, Ship typeShip) { // работает
+    boolean setPositionOfDirection(int x, int y, Directions direction, Ship typeShip) { // работает
         int countCells = typeShip.getCountCell();
         switch (direction) {
             case NORTH -> {
@@ -39,6 +39,7 @@ public class Board {
                         typeShip.setY(y - j);
                     }
                 } else throw new IndexOutOfBoundsException();
+                return true;
             }
 
             case SOUTH -> {
@@ -55,6 +56,7 @@ public class Board {
                         typeShip.setY(y + j);
                     }
                 } else throw new IndexOutOfBoundsException();
+                return true;
             }
 
             case EAST -> {
@@ -71,6 +73,7 @@ public class Board {
                         typeShip.setY(y);
                     }
                 } else throw new IndexOutOfBoundsException();
+                return true;
             }
             case WEST -> {
                 int count = 0;
@@ -86,8 +89,10 @@ public class Board {
                         typeShip.setY(y);
                     }
                 } else throw new IndexOutOfBoundsException();
+            return true;
             }
         }
+        return false;
     }
 
     protected void isDestroyed(int x, int y) {
@@ -125,5 +130,4 @@ public class Board {
         }
         return -1; // клетка недопустима
     }
-
 }
