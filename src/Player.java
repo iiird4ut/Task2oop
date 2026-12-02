@@ -1,3 +1,4 @@
+import java.util.Arrays;
 import java.util.UUID;
 class Player {
     final String id;
@@ -6,11 +7,22 @@ class Player {
     int countBattleship = 1;
     int countCruiser = 3;
     int countDestroyer = 2;
+    int countDestroyedShip = 0;
+    char[][] resultShotPlayer = new char[10][10];
 
     Player(){
+        for(int i = 0; i < 10; i++){
+            for(int j = 0; j < 10; j++){
+                resultShotPlayer[i][j] = '-';
+            }
+        }
         this.id = UUID.randomUUID().toString();
     }
 
+    /*Player(){
+        this.id = UUID.randomUUID().toString();
+    }
+*/
     int getCountShip(){
         return countShip;
     }
@@ -43,5 +55,21 @@ class Player {
     }
     void minusCountDestroyer(){
         countDestroyer--;
+    }
+    void plusCountDestroyedShip(){
+        countDestroyedShip++;
+    }
+
+    void printResultShotPlayer(){
+        for(int i = 0; i < 10; i++){
+            int curIndex = 0;
+            for(int j = 0; j < 10; j++){
+                System.out.print(resultShotPlayer[i][j] + " ");
+                if(curIndex < i){
+                    System.out.println("");
+                    curIndex++;
+                }
+            }
+        }
     }
 }

@@ -95,14 +95,14 @@ public class Board {
         return false;
     }
 
-    protected void isDestroyed(int x, int y) {
+    protected void isDestroyed(int x, int y) { // нужно не просто удалять координаты, а запоминать чтобы по ним делать вывод попаданий
         String id = board[x][y].getId();
         for (int i = 0; i < 10; i++) {
             for (int j = 0; j < 10; j++) {
                 if (!isFree(i, j)) {
                     String idCur = board[i][j].getId();
                     if (id.equals(idCur)) {
-                        board[i][j] = null;
+                        board[i][j].setDestroyed();
                     }
                 }
             }

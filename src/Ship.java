@@ -6,6 +6,7 @@ public class Ship {
     int[] y;
     boolean[] damage;
     String id;
+    boolean destroyed = false;
 
     protected Ship(int countCell){
         this.countCell = countCell;
@@ -51,6 +52,14 @@ public class Ship {
                 break;
             }
         }
+    }
+
+    boolean getDestroyed(){
+        return destroyed;
+    }
+
+    void setDestroyed(){
+        destroyed = true;
     }
 
     int getCountCell(){
