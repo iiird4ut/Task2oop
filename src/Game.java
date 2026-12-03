@@ -1,200 +1,277 @@
-import java.util.Scanner;
-public class Game extends Board{
-    Player player1 = new Player();
-    Player player2 = new Player();
 
-    void checkValue(int x){
-        if(x > -1 && x < 10) return;
-        else throw new IndexOutOfBoundsException();
+import java.util.Scanner;
+
+public class Game extends Board {
+
+    private final Player player1 = new Player();
+    private final Player player2 = new Player();
+    private final Scanner scanner = new Scanner(System.in);
+
+    void checkValue(int value) {
+        if (value < 0 || value > 9) {
+            throw new IndexOutOfBoundsException(
+                    "Координата должна находиться в диапазоне [0, 9]"
+            );
+        }
+    }
+
+    private int readInt(String message) {
+        while (true) {
+            System.out.println(message);
+
+            try {
+                int value = Integer.parseInt(scanner.next());
+
+                if (value >= 0 && value <= 9) {
+                    return value;
+                }
+
+                System.out.println("Введите число от 0 до 9.");
+
+            } catch (NumberFormatException e) {
+                System.out.println("Необходимо ввести целое число.");
+            }
+        }
+    }
+
+    private Directions readDirection() {
+        while (true) {
+            System.out.println(
+                    "Введите направление: NORTH, SOUTH, EAST, WEST"
+            );
+
+            try {
+                return Directions.valueOf(
+                        scanner.next().toUpperCase()
+                );
+            } catch (IllegalArgumentException e) {
+                System.out.println("Неизвестное направление.");
+            }
+        }
+    }
+
+    private TypeShip readTypeShip() {
+        while (true) {
+            System.out.println(
+                    "Введите тип корабля: BATTLESHIP, CRUISER, DESTROYER, BOAT"
+            );
+
+            try {
+                return TypeShip.valueOf(
+                        scanner.next().toUpperCase()
+                );
+            } catch (IllegalArgumentException e) {
+                System.out.println("Неизвестный тип корабля.");
+            }
+        }
     }
 
     void playerChoiceOfPosition(boolean flagPlayer) {
-            Scanner scan = new Scanner(System.in);
-            if(flagPlayer) {
-                System.out.println("Ход игрока 1: ");
-            }
-            else {
-                System.out.println("Ход игрока 2: ");
-            }
-            System.out.println("Введите координату по х(доступное значение находится в интервале [0,9]):");
-            int xPlayer = scan.nextInt();
-            checkValue(xPlayer);
-            System.out.println("Введите координату по у(доступное значение находится в интервале [0,9]):");
-            int yPlayer = scan.nextInt();
-            checkValue(yPlayer);
-            scan.nextLine();
-            System.out.println("Введите направление используя слова: NORTH, SOUTH, EAST, WEST\nДопустим ввод в любом регистре:");
-            Directions directionPlayer = Directions.valueOf(scan.nextLine().toUpperCase());
-            TypeShip typeShipPlayer = TypeShip.valueOf(scan.nextLine().toUpperCase());
-            if(!flagPlayer) {
-                switch (typeShipPlayer) {
-                    case BATTLESHIP -> {
-                        if (player1.countBattleship > 0) {
-                            Battleship battleship = new Battleship(4);
-                            setPositionOfDirection(xPlayer, yPlayer, directionPlayer, battleship);
-                            player1.minusCountBattleship();
-                        }
-                    }
-                    case BOAT -> {
-                        if (player1.countBoat > 0) {
-                            Boat boat = new Boat(1);
-                            setPositionOfDirection(xPlayer, yPlayer, directionPlayer, boat);
-                            player1.minusCountBoat();
-                        }
-                    }
-                    case CRUISER -> {
-                        if (player1.countCruiser > 0) {
-                            Cruiser cruiser = new Cruiser(3);
-                            setPositionOfDirection(xPlayer, yPlayer, directionPlayer, cruiser);
-                            player1.minusCountCruiser();
-                        }
-                    }
-                    case DESTROYER -> {
-                        if (player1.countDestroyer > 0) {
-                            Destroyer destroyer = new Destroyer(2);
-                            setPositionOfDirection(xPlayer, yPlayer, directionPlayer, destroyer);
-                            player1.minusCountDestroyer();
-                        }
-                    }
-                    default -> throw new RuntimeException();
+
+        Player currentPlayer = flagPlayer ? player1 : player2;
+
+        System.out.println(
+                "\nХод расстановки игрока " + (flagPlayer ? 1 : 2)
+        );
+
+        int x = readInt("Введите координату X:");
+        int y = readInt("Введите координату Y:");
+
+        Directions direction = readDirection();
+        TypeShip typeShip = readTypeShip();
+
+        Ship newShip = null;
+
+        switch (typeShip) {
+            case BATTLESHIP -> {
+                if (currentPlayer.getCountBattleship() > 0) {
+                    newShip = new Battleship(4);
                 }
             }
-            if(flagPlayer){
-                switch (typeShipPlayer) {
-                    case BATTLESHIP -> {
-                        if (player2.countBattleship > 0) {
-                            Battleship battleship = new Battleship(4);
-                            setPositionOfDirection(xPlayer, yPlayer, directionPlayer, battleship);
-                            player2.minusCountBattleship();
-                        }
-                    }
-                    case BOAT -> {
-                        if (player2.countBoat > 0) {
-                            Boat boat = new Boat(1);
-                            setPositionOfDirection(xPlayer, yPlayer, directionPlayer, boat);
-                            player2.minusCountBoat();
-                        }
-                    }
-                    case CRUISER -> {
-                        if (player2.countCruiser > 0) {
-                            Cruiser cruiser = new Cruiser(3);
-                            setPositionOfDirection(xPlayer, yPlayer, directionPlayer, cruiser);
-                            player2.minusCountCruiser();
-                        }
-                    }
-                    case DESTROYER -> {
-                        if (player2.countDestroyer > 0) {
-                            Destroyer destroyer = new Destroyer(2);
-                            setPositionOfDirection(xPlayer, yPlayer, directionPlayer, destroyer);
-                            player2.minusCountDestroyer();
-                        }
-                    }
-                    default -> throw new RuntimeException();
+            case CRUISER -> {
+                if (currentPlayer.getCountCruiser() > 0) {
+                    newShip = new Cruiser(3);
                 }
             }
+            case DESTROYER -> {
+                if (currentPlayer.getCountDestroyer() > 0) {
+                    newShip = new Destroyer(2);
+                }
+            }
+            case BOAT -> {
+                if (currentPlayer.getCountBoat() > 0) {
+                    newShip = new Boat(1);
+                }
+            }
+        }
+
+        if (newShip == null) {
+            System.out.println(
+                    "Вы уже разместили все корабли данного типа."
+            );
+            return;
+        }
+
+        boolean result = setPositionOfDirection(
+                x, y, direction, newShip
+        );
+
+        if (!result) {
+            System.out.println(
+                    "Невозможно разместить корабль в данной позиции."
+            );
+            return;
+        }
+
+        currentPlayer.addIdPlayer(newShip.getId());
+
+        switch (typeShip) {
+            case BATTLESHIP -> currentPlayer.minusCountBattleship();
+            case CRUISER -> currentPlayer.minusCountCruiser();
+            case DESTROYER -> currentPlayer.minusCountDestroyer();
+            case BOAT -> currentPlayer.minusCountBoat();
+        }
+
+        System.out.println("Корабль успешно размещён.");
     }
 
-    void middleGame(boolean flagPlayer){
-        // корабли расставлены
-        // основная стадия игры
-        Scanner scan = new Scanner(System.in);
-        System.out.println("Корабли расставлены\nПереход к основной стадии игры");
-        if(flagPlayer){
-            System.out.println("Ход игрока 1:\nВведите координату точки для выстрела в формате:\n1)Координата х\n2)Координата y\nКоординаты допустимы в диапозоне [0,9] ");
-            int xPlayer = scan.nextInt();
-            checkValue(xPlayer);
-            int yPlayer = scan.nextInt();
-            checkValue(yPlayer);
-            int statusShot = shot(xPlayer, yPlayer);
-            if(statusShot == 0){
-                player1.resultShotPlayer[xPlayer][yPlayer] = '*';
-                System.out.println("Мимо");
-                player1.printResultShotPlayer();
-            }
-            if(statusShot == 1){
-                player1.resultShotPlayer[xPlayer][yPlayer] = '@';
-                System.out.println("Попал");
-                player1.printResultShotPlayer();
-            }
-            if(statusShot == 2){
-                String id = board[xPlayer][yPlayer].getId();
-                for(int i = 0; i < 10; i++){
-                    for(int j = 0; j < 10; j++){
-                        if(id.equals(board[i][j].getId()) && board[i][j].getDestroyed()){
-                            player1.resultShotPlayer[i][j] = '#';
-                        }
-                    }
-                }
-                player1.plusCountDestroyedShip();
-                player1.minusCountShip();
-                System.out.println("Убил");
-                player1.printResultShotPlayer();
-            }
-            if(statusShot == -1){
-                System.out.println("Клетка не доступна");
-            }
-            flagPlayer = false;
+    private void placementShips(Player player, boolean flagPlayer) {
+        while (player.getCountShipToPlace() > 0) {
+            playerChoiceOfPosition(flagPlayer);
         }
-        else {
-            System.out.println("Ход игрока 2:\nВведите координату точки для выстрела в формате:\n1)Координата х\n2)Координата y\nКоординаты допустимы в диапозоне [0,9] ");
-            int xPlayer = scan.nextInt();
-            checkValue(xPlayer);
-            int yPlayer = scan.nextInt();
-            checkValue(yPlayer);
-            int statusShot = shot(xPlayer, yPlayer);
-            if(statusShot == 0){
-                player2.resultShotPlayer[xPlayer][yPlayer] = '*';
-                System.out.println("Мимо");
-                player2.printResultShotPlayer();
-            }
-            if(statusShot == 1){
-                player2.resultShotPlayer[xPlayer][yPlayer] = '@';
-                System.out.println("Попал");
-                player2.printResultShotPlayer();
-            }
-            if(statusShot == 2){
-                String id = board[xPlayer][yPlayer].getId();
-                for(int i = 0; i < 10; i++){
-                    for(int j = 0; j < 10; j++){
-                        if(id.equals(board[i][j].getId()) && board[i][j].getDestroyed()){
-                            player2.resultShotPlayer[i][j] = '#';
-                        }
-                    }
-                }
-                player2.plusCountDestroyedShip();
-                player2.minusCountShip();
-                System.out.println("Убил");
-                player2.printResultShotPlayer();
-            }
-            if(statusShot == -1){
-                System.out.println("Клетка не доступна");
-            }
-        }
-        flagPlayer = true;
+
+        System.out.println(
+                "\nИгрок " + (flagPlayer ? 1 : 2) +
+                        " завершил расстановку кораблей."
+        );
     }
 
-    public void startGame(){
-        boolean flagPlayer = false;
-        int countShips = 7;
-        Scanner scanner = new Scanner(System.in);
-        System.out.println("Игра запущена \nДобро пожаловать \nРасставьте корабли по позициям, вам доступно: ");
-        System.out.println("1 линкор(4 клетки)\n2 крейсера(3 клетки) \n3 эсминца(2 клетки)\n1 катер(1 клетка)");
-        System.out.println("Введите положения кораблей в формате:\n1)Стартовая точка\n2)Направление, в которое будет ставиться остальные точки\n3)Тип корабля ");
+    boolean middleGame(boolean flagPlayer) {
 
-        for(int i = 0; i < countShips; i++) {
-            playerChoiceOfPosition(flagPlayer);
-            countShips--;
-        }
-        flagPlayer = true;
+        Player currentPlayer = flagPlayer ? player1 : player2;
 
-        for(int i = 0; i < countShips; i++) {
-            playerChoiceOfPosition(flagPlayer);
-            countShips--;
+        int playerNumber = flagPlayer ? 1 : 2;
+
+        System.out.println("\nХод игрока " + playerNumber);
+
+        int x = readInt("Введите координату X:");
+        int y = readInt("Введите координату Y:");
+
+        if (currentPlayer.resultShotPlayer[x][y] != '-') {
+            System.out.println("Вы уже стреляли в эту клетку.");
+            return flagPlayer;
         }
 
-        while(player1.getCountShip() > 0 || player2.getCountShip() > 0){
-            middleGame(flagPlayer);
+        Ship targetShip = board[x][y];
+
+        if (targetShip != null &&
+                currentPlayer.checkId(targetShip.getId())) {
+            System.out.println(
+                    "Нельзя стрелять по собственному кораблю."
+            );
+            return flagPlayer;
         }
 
+        int statusShot = shot(x, y);
+
+        switch (statusShot) {
+            case -1 -> {
+                System.out.println("Клетка недоступна.");
+                return flagPlayer;
+            }
+
+            case 0 -> {
+                currentPlayer.resultShotPlayer[x][y] = '*';
+                System.out.println("Мимо!");
+            }
+
+            case 1 -> {
+                currentPlayer.resultShotPlayer[x][y] = '@';
+                System.out.println("Попадание!");
+            }
+
+            case 2 -> {
+                String shipId = targetShip.getId();
+
+                for (int i = 0; i < 10; i++) {
+                    for (int j = 0; j < 10; j++) {
+                        Ship ship = board[i][j];
+
+                        if (ship != null &&
+                                shipId.equals(ship.getId())) {
+                            currentPlayer.resultShotPlayer[i][j] = '#';
+                        }
+                    }
+                }
+
+                currentPlayer.plusCountDestroyedShip();
+                currentPlayer.minusCountShip();
+
+                System.out.println("Корабль уничтожен!");
+            }
+
+            default -> {
+                System.out.println("Неизвестный результат выстрела.");
+                return flagPlayer;
+            }
+        }
+
+        currentPlayer.printResultShotPlayer();
+
+        return !flagPlayer;
+    }
+
+    private void checkWinner() {
+
+        if (player1.getCountShip() == 0) {
+            System.out.println("\nПОБЕДИЛ ИГРОК 1!");
+        } else if (player2.getCountShip() == 0) {
+            System.out.println("\nПОБЕДИЛ ИГРОК 2!");
+        }
+
+        System.out.println(
+                "Уничтожено кораблей игроком 1: " +
+                        player1.getCountDestroyedShip()
+        );
+
+        System.out.println(
+                "Уничтожено кораблей игроком 2: " +
+                        player2.getCountDestroyedShip()
+        );
+    }
+
+    public void startGame() {
+
+        System.out.println("ИГРА МОРСКОЙ БОЙ\n");
+
+        System.out.println(
+                "Каждому игроку доступно:\n" +
+                        "1 линкор (4 клетки)\n" +
+                        "2 крейсера (3 клетки)\n" +
+                        "3 эсминца (2 клетки)\n" +
+                        "1 катер (1 клетка)\n"
+        );
+
+        placementShips(player1, true);
+        placementShips(player2, false);
+
+        System.out.println(
+                "\nВсе корабли расставлены.\nНачинается игра!"
+        );
+
+        boolean flagPlayer = true;
+
+        while (player1.getCountShip() > 0 &&
+                player2.getCountShip() > 0) {
+            flagPlayer = middleGame(flagPlayer);
+        }
+
+        checkWinner();
+        scanner.close();
+    }
+
+    public static void main(String[] args) {
+        Game game = new Game();
+        game.startGame();
     }
 }
